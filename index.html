@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RC - SP2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-cyan: #00f3ff;
+            --neon-pink: #ff00ff;
+            --neon-green: #39ff14;
+            --neon-purple: #bf00ff;
+            --neon-yellow: #ffed00;
+            --dark-bg: #0a0a1f;
+            --darker-bg: #050510;
+        }
+        
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background-color: var(--darker-bg);
+            color: #e0e0e0;
+            cursor: default;
+            overflow-x: hidden;
+        }
+        
+        .tech-font {
+            font-family: 'Share Tech Mono', monospace;
+        }
+        
+        .neon-text-cyan {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 5px var(--neon-cyan), 0 0 10px var(--neon-cyan), 0 0 15px var(--neon-cyan), 0 0 20px rgba(0, 243, 255, 0.5);
+        }
+        
+        .neon-text-pink {
+            color: var(--neon-pink);
+            text-shadow: 0 0 5px var(--neon-pink), 0 0 10px var(--neon-pink), 0 0 15px var(--neon-pink), 0 0 20px rgba(255, 0, 255, 0.5);
+        }
+        
+        .neon-text-green {
+            color: var(--neon-green);
+            text-shadow: 0 0 5px var(--neon-green), 0 0 10px var(--neon-green), 0 0 15px var(--neon-green), 0 0 20px rgba(57, 255, 20, 0.5);
+        }
+        
+        .neon-text-yellow {
+            color: var(--neon-yellow);
+            text-shadow: 0 0 5px var(--neon-yellow), 0 0 10px var(--neon-yellow), 0 0 15px var(--neon-yellow), 0 0 20px rgba(255, 237, 0, 0.5);
+        }
+        
+        .neon-border-cyan {
+            box-shadow: 0 0 5px var(--neon-cyan), 0 0 10px var(--neon-cyan), inset 0 0 5px var(--neon-cyan);
+            border: 1px solid var(--neon-cyan);
+        }
+        
+        .neon-border-pink {
+            box-shadow: 0 0 5px var(--neon-pink), 0 0 10px var(--neon-pink), inset 0 0 5px var(--neon-pink);
+            border: 1px solid var(--neon-pink);
+        }
+        
+        .neon-border-green {
+            box-shadow: 0 0 5px var(--neon-green), 0 0 10px var(--neon-green), inset 0 0 5px var(--neon-green);
+            border: 1px solid var(--neon-green);
+        }
+        
+        .neon-border-yellow {
+            box-shadow: 0 0 5px var(--neon-yellow), 0 0 10px var(--neon-yellow), inset 0 0 5px var(--neon-yellow);
+            border: 1px solid var(--neon-yellow);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, var(--darker-bg) 0%, var(--dark-bg) 100%);
+        }
+        
+        .section-header {
+            position: relative;
+            display: inline-block;
+            padding-bottom: 0.5rem;
+        }
+        
+        .section-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+            box-shadow: 0 0 10px var(--neon-cyan);
+        }
+        
+        .nav-link {
+            position: relative;
+            padding: 0.5rem 0;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--neon-cyan);
+            box-shadow: 0 0 5px var(--neon-cyan);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after, .nav-link.active::after {
+            width: 100%;
+        }
+        
+        .virus-container {
+            position: relative;
+            width: 500px;
+            height: 500px;
+            margin: 0 auto;
+        }
+        
+        .virus-layer {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+        }
+        
+        .virus-hotspot {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .virus-hotspot:hover {
+            transform: scale(1.5);
+            box-shadow: 0 0 15px var(--neon-cyan);
+            background-color: var(--neon-cyan);
+            color: black;
+        }
+        
+        .tooltip-card {
+            position: absolute;
+            background-color: rgba(10, 10, 31, 0.95);
+            border: 1px solid var(--neon-cyan);
+            box-shadow: 0 0 15px var(--neon-cyan);
+            padding: 1.5rem;
+            border-radius: 8px;
+            width: 320px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+        
+        .tooltip-card.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .flow-step {
+            position: relative;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 6px;
+            background-color: rgba(30, 30, 60, 0.5);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .flow-step:hover, .flow-step.highlighted {
+            background-color: rgba(0, 243, 255, 0.1);
+            box-shadow: 0 0 15px var(--neon-cyan);
+            transform: translateY(-2px);
+        }
+        
+        .phase-btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            background: transparent;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .phase-btn.active {
+            box-shadow: 0 0 15px currentColor;
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+        
+        .glow {
+            filter: drop-shadow(0 0 5px currentColor);
+        }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            margin: 2rem auto;
+        }
+        
+        /* Animações especiais */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .spin-slow {
+            animation: spin-slow 20s linear infinite;
+        }
+        
+        /* Efeito de partículas no fundo */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background-color: var(--neon-cyan);
+            opacity: 0.3;
+            animation: particle-float 15s infinite linear;
+        }
+        
+        @keyframes particle-float {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            10% { opacity: 0.3; }
+            100% { transform: translateY(-100vh) translateX(100px); opacity: 0; }
+        }
+        
+        .prevention-card {
+            transition: all 0.3s ease;
+        }
+        
+        .prevention-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .arrow {
+            color: #4b5563;
+            font-size: 2rem;
+            line-height: 1;
+        }
+    </style>
+</head>
+<body class="gradient-bg">
+    <!-- Efeito de partículas de fundo -->
+    <div class="particles" id="particles"></div>
+
+    <header class="sticky top-0 z-50 gradient-bg border-b border-gray-800 shadow-lg">
+        <nav class="container mx-auto px-4 py-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <h1 class="text-2xl md:text-3xl font-bold tech-font neon-text-cyan mb-4 md:mb-0">HIV<span class="neon-text-pink">::</span>GUIDE</h1>
+                <div class="flex items-center space-x-2 md:space-x-6">
+                    <a href="#virus" class="nav-link tech-font neon-text-cyan active">O Vírus</a>
+                    <a href="#diagnosis" class="nav-link tech-font neon-text-cyan">Diagnóstico</a>
+                    <a href="#progression" class="nav-link tech-font neon-text-cyan">Progressão</a>
+                    <a href="#prevention" class="nav-link tech-font neon-text-cyan">Prevenção</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        <!-- Seção 1: O Vírus HIV -->
+        <section id="virus" class="py-12 scroll-mt-20">
+            <h2 class="text-4xl font-bold text-center mb-2 section-header neon-text-cyan">Estrutura Molecular do HIV-1</h2>
+            <p class="text-center max-w-3xl mx-auto text-gray-400 mb-10">
+                O Vírus da Imunodeficiência Humana (HIV) é um lentivírus com arquitetura molecular complexa. 
+                Explore seus componentes abaixo para entender como cada parte contribui para o processo de infecção.
+            </p>
+            
+            <div class="virus-container mb-12">
+                <!-- Camadas do vírus -->
+                <div class="virus-layer" style="width: 400px; height: 400px; border: 2px solid var(--neon-pink); box-shadow: 0 0 15px var(--neon-pink);">
+                    <div class="absolute top-3 left-1/2 transform -translate-x-1/2 text-center">
+                        <span class="text-xs neon-text-pink">Envelope Viral</span>
+                    </div>
+                </div>
+                
+                <div class="virus-layer" style="width: 320px; height: 320px; border: 2px solid var(--neon-cyan); box-shadow: 0 0 10px var(--neon-cyan);">
+                    <div class="absolute bottom-3 right-3 text-center">
+                        <span class="text-xs neon-text-cyan">Matriz</span>
+                    </div>
+                </div>
+                
+                <div class="virus-layer" style="width: 240px; height: 240px; background-color: rgba(30, 30, 60, 0.7); border: 2px solid var(--neon-green);">
+                    <div class="absolute top-1/4 left-1/4 text-center">
+                        <span class="text-xs neon-text-green">Capsídeo</span>
+                    </div>
+                </div>
+                
+                <div class="virus-layer floating" style="width: 160px; height: 160px; background-color: rgba(40, 40, 80, 0.8); border: 2px dashed var(--neon-purple);">
+                    <div class="absolute bottom-2 left-2 text-center">
+                        <span class="text-xs" style="color: var(--neon-purple);">Nucleocapsídeo</span>
+                    </div>
+                </div>
+                
+                <div class="virus-layer spin-slow" style="width: 80px; height: 80px; background-color: rgba(50, 50, 100, 0.9);">
+                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center">
+                        <span class="text-xs text-white">RNA Viral</span>
+                    </div>
+                </div>
+                
+                <!-- Glicoproteínas flutuantes -->
+                <div class="absolute top-10 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                    <div class="w-4 h-16 bg-gradient-to-b from-cyan-500 to-purple-500 rounded-full glow" style="filter: drop-shadow(0 0 8px var(--neon-cyan));"></div>
+                    <span class="text-xs neon-text-cyan absolute -bottom-6 left-1/2 transform -translate-x-1/2">gp120</span>
+                </div>
+                
+                <div class="absolute top-1/4 right-1/4 transform translate-x-1/2 -translate-y-1/2">
+                    <div class="w-4 h-16 bg-gradient-to-b from-cyan-500 to-purple-500 rounded-full glow" style="filter: drop-shadow(0 0 8px var(--neon-cyan));"></div>
+                    <span class="text-xs neon-text-cyan absolute -bottom-6 left-1/2 transform -translate-x-1/2">gp41</span>
+                </div>
+                
+                <div class="absolute bottom-1/4 left-1/4 transform -translate-x-1/2 translate-y-1/2">
+                    <div class="w-4 h-16 bg-gradient-to-b from-cyan-500 to-purple-500 rounded-full glow" style="filter: drop-shadow(0 0 8px var(--neon-cyan));"></div>
+                    <span class="text-xs neon-text-cyan absolute -bottom-6 left-1/2 transform -translate-x-1/2">gp120</span>
+                </div>
+                
+                <!-- Hotspots interativos -->
+                <div class="virus-hotspot" style="top: 15%; left: 50%;" data-target="gp120">1</div>
+                <div class="virus-hotspot" style="top: 50%; left: 85%;" data-target="envelope">2</div>
+                <div class="virus-hotspot" style="top: 50%; left: 15%;" data-target="matrix">3</div>
+                <div class="virus-hotspot" style="top: 70%; left: 50%;" data-target="capsideo">4</div>
+                <div class="virus-hotspot" style="top: 50%; left: 50%;" data-target="rna">5</div>
+                <div class="virus-hotspot" style="top: 30%; left: 70%;" data-target="enzimas">6</div>
+            </div>
+            
+            <div class="tooltip-card" id="virus-tooltip">
+                <h3 class="text-lg font-bold mb-2 neon-text-cyan" id="tooltip-title">Título</h3>
+                <p class="text-sm text-gray-300" id="tooltip-content">Conteúdo do tooltip</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-16">
+                <div class="p-6 rounded-xl neon-border-cyan">
+                    <h3 class="text-xl font-bold mb-4 neon-text-cyan">Ciclo de Replicação Viral</h3>
+                    <ol class="list-decimal list-inside space-y-3 text-gray-300">
+                        <li class="pulse"><span class="font-semibold">Ligação e Entrada:</span> gp120 liga-se ao receptor CD4+ e ao correceptor CCR5/CXCR4</li>
+                        <li class="pulse"><span class="font-semibold">Transcriptase Reversa:</span> RNA viral é convertido em DNA</li>
+                        <li class="pulse"><span class="font-semibold">Integração:</span> DNA viral é integrado ao genoma da célula hospedeira</li>
+                        <li class="pulse"><span class="font-semibold">Transcrição e Tradução:</span> Produção de proteínas virais</li>
+                        <li class="pulse"><span class="font-semibold">Montagem e Brotamento:</span> Novos vírions são formados e liberados</li>
+                    </ol>
+                </div>
+                
+                <div class="p-6 rounded-xl neon-border-pink">
+                    <h3 class="text-xl font-bold mb-4 neon-text-pink">Alvos Terapêuticos</h3>
+                    <ul class="list-disc list-inside space-y-3 text-gray-300">
+                        <li><span class="font-semibold">Inibidores de Entrada:</span> Bloqueiam a ligação do vírus às células</li>
+                        <li><span class="font-semibold">Inibidores da Transcriptase Reversa:</span> Impedem a conversão de RNA para DNA</li>
+                        <li><span class="font-semibold">Inibidores de Integrase:</span> Bloqueiam a integração do DNA viral</li>
+                        <li><span class="font-semibold">Inibidores de Protease:</span> Impedem o processamento de proteínas virais</li>
+                        <li><span class="font-semibold">Inibidores de Brotamento:</span> Interferem na liberação de novos vírions</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Seção 2: Diagnóstico -->
+        <section id="diagnosis" class="py-12 scroll-mt-20">
+            <h2 class="text-4xl font-bold text-center mb-2 section-header neon-text-pink">Diagnóstico e Janela Imunológica</h2>
+            <p class="text-center max-w-3xl mx-auto text-gray-400 mb-10">
+                O diagnóstico precoce do HIV é crucial para o manejo eficaz da infecção. Entenda os diferentes métodos de teste e o conceito de janela imunológica.
+            </p>
+            
+            <div class="chart-container">
+                <canvas id="markerChart"></canvas>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+                <div class="p-6 rounded-xl neon-border-cyan text-center">
+                    <h3 class="text-xl font-bold mb-3 neon-text-cyan">Testes de 3ª Geração</h3>
+                    <p class="text-gray-300 mb-4">Detectam apenas anticorpos. Janela imunológica: 3-6 semanas.</p>
+                    <div class="inline-block px-3 py-1 bg-cyan-900 text-cyan-100 rounded-full text-sm">Sensibilidade: 99.8%</div>
+                </div>
+                
+                <div class="p-6 rounded-xl neon-border-pink text-center">
+                    <h3 class="text-xl font-bold mb-3 neon-text-pink">Testes de 4ª Geração</h3>
+                    <p class="text-gray-300 mb-4">Detectam anticorpos e antígeno p24. Janela imunológica: 2-4 semanas.</p>
+                    <div class="inline-block px-3 py-1 bg-pink-900 text-pink-100 rounded-full text-sm">Sensibilidade: 99.9%</div>
+                </div>
+                
+                <div class="p-6 rounded-xl neon-border-green text-center">
+                    <h3 class="text-xl font-bold mb-3 neon-text-green">Testes Moleculares (NAT)</h3>
+                    <p class="text-gray-300 mb-4">Detectam RNA viral. Janela imunológica: 1-2 semanas.</p>
+                    <div class="inline-block px-3 py-1 bg-green-900 text-green-100 rounded-full text-sm">Sensibilidade: 99.99%</div>
+                </div>
+            </div>
+            
+            <div class="mt-12">
+                <h3 class="text-2xl font-bold mb-6 text-center neon-text-yellow">Fluxograma de Diagnóstico</h3>
+                
+                <div class="bg-gray-900 p-6 rounded-xl">
+                    <div class="flex flex-col items-center">
+                        <div class="flow-step neon-border-cyan" data-step="start">
+                            <span class="block text-lg font-bold neon-text-cyan">Amostra de Sangue</span>
+                            <span class="text-sm text-gray-400">Coleta de sangue ou saliva para teste</span>
+                        </div>
+                        
+                        <div class="arrow my-2">↓</div>
+                        
+                        <div class="flow-step neon-border-cyan" data-step="test1">
+                            <span class="block text-lg font-bold neon-text-cyan">Teste de Triagem</span>
+                            <span class="text-sm text-gray-400">Teste rápido ou ELISA de 4ª geração</span>
+                        </div>
+                        
+                        <div class="flex flex-col md:flex-row w-full justify-between mt-6 gap-4">
+                            <div class="flex flex-col items-center md:w-1/2">
+                                <div class="flow-step neon-border-green" data-step="negative">
+                                    <span class="block text-lg font-bold neon-text-green">Não Reagente</span>
+                                    <span class="text-sm text-gray-400">Resultado negativo para HIV</span>
+                                </div>
+                                <div class="arrow my-2">↓</div>
+                                <div class="flow-step neon-border-green" data-step="result-negative">
+                                    <span class="block text-lg font-bold neon-text-green">Resultado Final</span>
+                                    <span class="text-sm text-gray-400">HIV negativo (a menos que haja exposição recente)</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex flex-col items-center md:w-1/2">
+                                <div class="flow-step neon-border-pink" data-step="positive">
+                                    <span class="block text-lg font-bold neon-text-pink">Reagente</span>
+                                    <span class="text-sm text-gray-400">Teste inicial positivo</span>
+                                </div>
+                                <div class="arrow my-2">↓</div>
+                                <div class="flow-step neon-border-pink" data-step="confirmatory">
+                                    <span class="block text-lg font-bold neon-text-pink">Teste Confirmatório</span>
+                                    <span class="text-sm text-gray-400">Western Blot ou teste molecular</span>
+                                </div>
+                                <div class="arrow my-2">↓</div>
+                                <div class="flow-step neon-border-pink" data-step="result-positive">
+                                    <span class="block text-lg font-bold neon-text-pink">Resultado Final</span>
+                                    <span class="text-sm text-gray-400">HIV positivo - encaminhamento para tratamento</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="flowchart-info" class="mt-6 p-4 bg-gray-800 rounded-lg text-sm text-gray-300 hidden">
+                        <span class="font-bold neon-text-yellow">Informação:</span> Clique em cada etapa para obter detalhes.
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Seção 3: Progressão Clínica -->
+        <section id="progression" class="py-12 scroll-mt-20">
+            <h2 class="text-4xl font-bold text-center mb-2 section-header neon-text-green">Progressão Clínica e Terapia</h2>
+            <p class="text-center max-w-3xl mx-auto text-gray-400 mb-10">
+                A evolução da infecção pelo HIV ocorre em fases distintas. Compreenda a relação entre carga viral, contagem de CD4+ e a importância do tratamento.
+            </p>
+            
+            <div class="chart-container">
+                <canvas id="progressionChart"></canvas>
+            </div>
+            
+            <div class="flex flex-wrap justify-center gap-4 mt-8">
+                <button class="phase-btn neon-border-cyan neon-text-cyan" data-phase="acute">Fase Aguda</button>
+                <button class="phase-btn neon-border-pink neon-text-pink" data-phase="chronic">Fase Crônica</button>
+                <button class="phase-btn neon-border-yellow neon-text-yellow" data-phase="aids">AIDS</button>
+                <button class="phase-btn neon-border-green neon-text-green" data-phase="treatment">Com Tratamento</button>
+            </div>
+            
+            <div id="phase-info" class="mt-8 p-6 rounded-xl neon-border-cyan">
+                <h3 class="text-xl font-bold mb-4 neon-text-cyan">Selecione uma fase para ver detalhes</h3>
+                <p class="text-gray-300">Clique em um dos botões acima para visualizar informações sobre cada fase da infecção pelo HIV.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
+                <div class="p-6 rounded-xl neon-border-pink">
+                    <h3 class="text-xl font-bold mb-4 neon-text-pink">Terapia Antirretroviral (TARV)</h3>
+                    <ul class="list-disc list-inside space-y-3 text-gray-300">
+                        <li>Combinação de pelo menos três medicamentos antirretrovirais</li>
+                        <li>Supressão viral até níveis indetectáveis</li>
+                        <li>Preservação e reconstituição do sistema imunológico</li>
+                        <li>Redução do risco de transmissão do HIV</li>
+                        <li>Atualmente disponível em formulações de dose única diária</li>
+                    </ul>
+                </div>
+                
+                <div class="p-6 rounded-xl neon-border-green">
+                    <h3 class="text-xl font-bold mb-4 neon-text-green">Indetectável = Intransmissível (I=I)</h3>
+                    <p class="text-gray-300 mb-4">Pessoas vivendo com HIV que mantêm carga viral indetectável por pelo menos 6 meses não transmitem o vírus por via sexual.</p>
+                    <div class="bg-green-900 text-green-100 p-4 rounded-lg">
+                        <span class="font-bold">Evidência científica:</span> Estudos PARTNER e HPTN 052 demonstraram risco zero de transmissão sexual quando a carga viral é indetectável.
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Seção 4: Prevenção -->
+        <section id="prevention" class="py-12 scroll-mt-20">
+            <h2 class="text-4xl font-bold text-center mb-2 section-header neon-text-yellow">Prevenção e Profilaxia</h2>
+            <p class="text-center max-w-3xl mx-auto text-gray-400 mb-10">
+                Estratégias eficazes de prevenção são fundamentais para controlar a epidemia de HIV. Conheça as diferentes abordagens disponíveis.
+            </p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="prevention-card p-6 rounded-xl neon-border-cyan text-center">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-cyan-900 flex items-center justify-center neon-border-cyan">
+                        <span class="text-2xl">🛡️</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 neon-text-cyan">Preservativos</h3>
+                    <p class="text-gray-300">Uso consistente de preservativos masculinos e femininos oferece proteção eficaz contra transmissão sexual do HIV.</p>
+                </div>
+                
+                <div class="prevention-card p-6 rounded-xl neon-border-pink text-center">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-pink-900 flex items-center justify-center neon-border-pink">
+                        <span class="text-2xl">💊</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 neon-text-pink">PrEP</h3>
+                    <p class="text-gray-300">Profilaxia Pré-Exposição: uso diário de medicamentos antirretroviais por pessoas HIV-negativas para prevenir a infecção.</p>
+                </div>
+                
+                <div class="prevention-card p-6 rounded-xl neon-border-green text-center">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-green-900 flex items-center justify-center neon-border-green">
+                        <span class="text-2xl">⚕️</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 neon-text-green">PEP</h3>
+                    <p class="text-gray-300">Profilaxia Pós-Exposição: uso emergencial de antirretrovirais por 28 dias após possível exposição ao HIV.</p>
+                </div>
+                
+                <div class="prevention-card p-6 rounded-xl neon-border-yellow text-center">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-yellow-900 flex items-center justify-center neon-border-yellow">
+                        <span class="text-2xl">🔬</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 neon-text-yellow">Circuncisão</h3>
+                    <p class="text-gray-300">A circuncisão masculina medicalizada reduz em aproximadamente 60% o risco de transmissão heterossexual do HIV para homens.</p>
+                </div>
+            </div>
+            
+            <div class="mt-12 p-6 rounded-xl neon-border-pink">
+                <h3 class="text-2xl font-bold mb-4 neon-text-pink">Prevenção Combinada</h3>
+                <p class="text-gray-300 mb-4">A abordagem mais eficaz utiliza múltiplas estratégias de prevenção simultaneamente, adaptadas às necessidades individuais e contextos específicos.</p>
+                
+                <div class="bg-pink-900 text-pink-100 p-4 rounded-lg">
+                    <span class="font-bold">Estratégias incluem:</span> Uso de preservativos, PrEP, PEP, testagem regular, tratamento antirretroviral, redução de danos para usuários de drogas e programas de agulhas e seringas.
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="text-center py-8 mt-12 border-t border-gray-800">
+        <p class="text-gray-600 tech-font">HIV::GUIDE © 2023 | Recurso Educacional com Fins Acadêmicos</p>
+        <p class="text-gray-500 text-sm mt-2">Consulte sempre profissionais de saúde para diagnóstico e tratamento adequados.</p>
+        <div class="mt-4 flex justify-center space-x-4">
+            <a href="#" class="text-gray-500 hover:text-cyan-400 transition">Referências</a>
+            <a href="#" class="text-gray-500 hover:text-cyan-400 transition">Glossário</a>
+            <a href="#" class="text-gray-500 hover:text-cyan-400 transition">Sobre</a>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Criar partículas de fundo
+            createParticles();
+            
+            // Informações sobre a estrutura do HIV
+            const virusInfo = {
+                'gp120': {
+                    title: 'Glicoproteína gp120',
+                    content: 'Proteína de superfície que se liga aos receptores CD4+ das células T helper, macrófagos e dendríticas. Essa ligação é o primeiro passo para a entrada do vírus na célula. A gp120 exibe alta variabilidade genética, dificultando o desenvolvimento de vacinas.'
+                },
+                'envelope': {
+                    title: 'Envelope Viral',
+                    content: 'Bicamada lipídica derivada da membrana da célula hospedeira durante o processo de brotamento. Contém as glicoproteínas virais (gp120 e gp41) e serve como barreira protetora para o vírion. É alvo de alguns agentes surfactantes.'
+                },
+                'matrix': {
+                    title: 'Matriz Viral (proteína p17)',
+                    content: 'Camada proteica localizada logo abaixo do envelope viral. A proteína p17 da matriz fornece suporte estrutural e participa no processo de montagem do vírion durante a replicação. Também tem funções regulatórias no ciclo viral.'
+                },
+                'capsideo': {
+                    title: 'Capsídeo (proteína p24)',
+                    content: 'Estrutura proteica cônica composta pela proteína p24 que envolve o material genético viral e as enzimas. A p24 é um marcador importante de infecção aguda e é detectada em testes de 4ª geração. Sua estrutura confere proteção ao core viral.'
+                },
+                'rna': {
+                    title: 'RNA Viral e Nucleocapsídeo',
+                    content: 'O HIV contém duas cópias de RNA viral de senso positivo (+ssRNA) com aproximadamente 9.8kb cada. O RNA está associado à proteína nucleocapsídeo (p7) e às enzimas transcriptase reversa, protease, integrase e RNase H. Esse complexo é essential para a replicação.'
+                },
+                'enzimas': {
+                    title: 'Enzimas Virais',
+                    content: 'O HIV carrega consigo enzimas essenciais para sua replicação: Transcriptase Reversa (converte RNA em DNA), Integrase (integra DNA viral ao genoma hospedeiro) e Protease (processa poliproteínas virais em componentes funcionais). São alvos primários da terapia antirretroviral.'
+                }
+            };
+            
+            // Configuração dos hotspots
+            const hotspots = document.querySelectorAll('.virus-hotspot');
+            const tooltip = document.getElementById('virus-tooltip');
+            const tooltipTitle = document.getElementById('tooltip-title');
+            const tooltipContent = document.getElementById('tooltip-content');
+            
+            hotspots.forEach(hotspot => {
+                hotspot.addEventListener('mouseenter', function(e) {
+                    const target = this.getAttribute('data-target');
+                    const info = virusInfo[target];
+                    
+                    if (info) {
+                        tooltipTitle.textContent = info.title;
+                        tooltipContent.textContent = info.content;
+                        
+                        const rect = this.getBoundingClientRect();
+                        tooltip.style.top = `${rect.top + window.scrollY - tooltip.offsetHeight - 20}px`;
+                        tooltip.style.left = `${rect.left + window.scrollX - tooltip.offsetWidth / 2 + rect.width / 2}px`;
+                        
+                        tooltip.classList.add('visible');
+                    }
+                });
+                
+                hotspot.addEventListener('mouseleave', function() {
+                    tooltip.classList.remove('visible');
+                });
+            });
+            
+            // Informações sobre fases da infecção
+            const phaseInfo = {
+                'acute': {
+                    title: 'Fase Aguda (Síndrome Retroviral Aguda)',
+                    content: 'Ocorre 2-4 semanas após a infecção. Caracterizada por alta replicação viral (carga viral muito elevada) e queda abrupta na contagem de CD4+. Sintomas inespecíficos semelhantes à mononucleose: febre, fadiga, rash cutâneo, dor de garganta e linfadenopatia. 20-50% dos pacientes procuram atendimento médico, mas o diagnóstico frequentemente não é suspeitado.',
+                    stats: 'Carga viral: >1.000.000 cópias/mL | CD4+: queda de 30-40%'
+                },
+                'chronic': {
+                    title: 'Fase Crônica / Latência Clínica',
+                    content: 'Dura em média 8-10 anos sem tratamento. Caracterizada por replicação viral ativa mas em níveis mais baixos (plateau viral) e declínio gradual dos linfócitos CD4+. Pacientes geralmente são assintomáticos ou apresentam sintomas leves. O vírus continua a replicar-se principalmente em tecidos linfoides, causando ativação imune crônica e inflamação.',
+                    stats: 'Carga viral: 10.000-50.000 cópias/mL | CD4+: declínio de 50-80 células/μL/ano'
+                },
+                'aids': {
+                    title: 'AIDS (Síndrome da Imunodeficiência Adquirida)',
+                    content: 'Fase final da infecção, caracterizada por contagem de CD4+ abaixo de 200 células/μL ou ocorrência de doenças oportunistas. A replicação viral acelera, o sistema imunológico entra em colapso e surgem infecções oportunistas e neoplasias. Sem tratamento, a sobrevida média é de 1-2 anos.',
+                    stats: 'Carga viral: >100.000 cópias/mL | CD4+: <200 células/μL'
+                },
+                'treatment': {
+                    title: 'Com Terapia Antirretroviral (TARV)',
+                    content: 'O tratamento eficaz suprime a replicação viral a níveis indetectáveis (<50 cópias/mL), permite a recuperação imunológica (aumento dos CD4+) e previne a progressão para AIDS. Pessoas com carga viral indetectável não transmitem o HIV por via sexual (I=I). A expectativa de vida se aproxima da população geral.',
+                    stats: 'Carga viral: <50 cópias/mL | CD4+: recuperação gradual para >500 células/μL'
+                }
+            };
+            
+            // Configuração dos botões de fase
+            const phaseButtons = document.querySelectorAll('.phase-btn');
+            const phaseInfoContainer = document.getElementById('phase-info');
+            
+            phaseButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const phase = this.getAttribute('data-phase');
+                    const info = phaseInfo[phase];
+                    
+                    // Remover classe active de todos os botões
+                    phaseButtons.forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    
+                    // Adicionar classe active ao botão clicado
+                    this.classList.add('active');
+                    
+                    if (info) {
+                        phaseInfoContainer.innerHTML = `
+                            <h3 class="text-xl font-bold mb-3 ${getPhaseColor(phase)}">${info.title}</h3>
+                            <p class="text-gray-300 mb-4">${info.content}</p>
+                            <div class="bg-gray-800 p-3 rounded-lg">
+                                <span class="font-bold ${getPhaseColor(phase)}">Indicadores:</span> ${info.stats}
+                            </div>
+                        `;
+                    }
+                });
+            });
+            
+            function getPhaseColor(phase) {
+                switch(phase) {
+                    case 'acute': return 'neon-text-cyan';
+                    case 'chronic': return 'neon-text-pink';
+                    case 'aids': return 'neon-text-yellow';
+                    case 'treatment': return 'neon-text-green';
+                    default: return 'neon-text-cyan';
+                }
+            }
+            
+            // Configuração do fluxograma
+            const flowSteps = document.querySelectorAll('.flow-step');
+            const flowchartInfo = document.getElementById('flowchart-info');
+            
+            const flowDescriptions = {
+                'start': 'Amostra de sangue ou saliva é coletada para teste. Testes rápidos usam geralmente fluido oral ou sangue obtido por punção digital.',
+                'test1': 'Teste de triagem (4ª geração) que detecta anticorpos anti-HIV e antígeno p24. Resultados estão disponíveis em 20-30 minutos para testes rápidos ou algumas horas para testes de laboratório.',
+                'negative': 'Resultado não reagente no teste de triagem. Se a possível exposição ocorreu há menos de 4 semanas, recomenda-se repetir o teste após o período da janela imunológica.',
+                'result-negative': 'Resultado final negativo para HIV. É importante reforçar as medidas de prevenção e repetir o teste se houver novas exposições de risco.',
+                'positive': 'Resultado reagente no teste de triagem. Necessita confirmação com teste complementar, pois pode representar falso positivo (especialmente em populações de baixa prevalência).',
+                'confirmatory': 'Teste confirmatório (Western Blot ou teste molecular) é realizado para confirmar o diagnóstico. Western Blot detecta anticorpos específicos para diferentes proteínas do HIV.',
+                'result-positive': 'Diagnóstico de HIV confirmado. O paciente deve ser encaminhado para serviços especializados para início do tratamento e acompanhamento.'
+            };
+            
+            flowSteps.forEach(step => {
+                step.addEventListener('click', function() {
+                    const stepId = this.getAttribute('data-step');
+                    const description = flowDescriptions[stepId];
+                    
+                    flowchartInfo.textContent = description;
+                    flowchartInfo.classList.remove('hidden');
+                    
+                    // Destacar o passo selecionado
+                    flowSteps.forEach(s => s.classList.remove('highlighted'));
+                    this.classList.add('highlighted');
+                });
+            });
+            
+            // Gráfico de marcadores
+            const markerCtx = document.getElementById('markerChart').getContext('2d');
+            new Chart(markerCtx, {
+                type: 'line',
+                data: {
+                    labels: ['0', '1', '2', '3', '4', '5', '6', '8', '12', '16', '20', '24'],
+                    datasets: [
+                        {
+                            label: 'RNA Viral',
+                            data: [0, 40, 100, 95, 80, 60, 40, 30, 25, 20, 15, 10],
+                            borderColor: '#00f3ff',
+                            backgroundColor: 'rgba(0, 243, 255, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Antígeno p24',
+                            data: [0, 0, 20, 80, 100, 85, 60, 30, 10, 5, 2, 0],
+                            borderColor: '#ff00ff',
+                            backgroundColor: 'rgba(255, 0, 255, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Anticorpos',
+                            data: [0, 0, 0, 0, 10, 30, 70, 90, 100, 100, 100, 100],
+                            borderColor: '#39ff14',
+                            backgroundColor: 'rgba(57, 255, 20, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Dinâmica de Marcadores após Infecção pelo HIV',
+                            color: '#e0e0e0',
+                            font: { size: 16 }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(10, 10, 31, 0.9)',
+                            borderColor: '#00f3ff',
+                            borderWidth: 1,
+                            titleColor: '#00f3ff',
+                            bodyColor: '#e0e0e0'
+                        },
+                        legend: {
+                            labels: {
+                                color: '#e0e0e0',
+                                font: { size: 12 }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Semanas após a Infecção',
+                                color: '#e0e0e0'
+                            },
+                            grid: { color: 'rgba(100, 100, 150, 0.2)' },
+                            ticks: { color: '#e0e0e0' }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Concentração Relativa (%)',
+                                color: '#e0e0e0'
+                            },
+                            min: 0,
+                            max: 100,
+                            grid: { color: 'rgba(100, 100, 150, 0.2)' },
+                            ticks: { color: '#e0e0e0' }
+                        }
+                    }
+                }
+            });
+            
+            // Gráfico de progressão
+            const progressionCtx = document.getElementById('progressionChart').getContext('2d');
+            new Chart(progressionCtx, {
+                type: 'line',
+                data: {
+                    labels: ['0', '3', '6', '9', '12', '1a', '2a', '3a', '4a', '5a', '6a', '7a', '8a', '9a', '10a'],
+                    datasets: [
+                        {
+                            label: 'Carga Viral (cópias/mL)',
+                            data: [0, 5000000, 1000000, 500000, 40000, 30000, 35000, 45000, 60000, 80000, 120000, 200000, 350000, 500000, 800000],
+                            borderColor: '#ff00ff',
+                            backgroundColor: 'rgba(255, 0, 255, 0.1)',
+                            yAxisID: 'y1',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'CD4+ (células/mm³)',
+                            data: [1100, 600, 700, 800, 750, 700, 650, 600, 550, 500, 400, 300, 200, 100, 50],
+                            borderColor: '#00f3ff',
+                            backgroundColor: 'rgba(0, 243, 255, 0.1)',
+                            yAxisID: 'y',
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Progressão da Infecção pelo HIV sem Tratamento',
+                            color: '#e0e0e0',
+                            font: { size: 16 }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(10, 10, 31, 0.9)',
+                            borderColor: '#00f3ff',
+                            borderWidth: 1,
+                            titleColor: '#00f3ff',
+                            bodyColor: '#e0e0e0',
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        if (context.dataset.yAxisID === 'y1') {
+                                            label += new Intl.NumberFormat('pt-BR').format(context.parsed.y);
+                                        } else {
+                                            label += context.parsed.y;
+                                        }
+                                    }
+                                    return label;
+                                }
+                            }
+                        },
+                        legend: {
+                            labels: {
+                                color: '#e0e0e0',
+                                font: { size: 12 }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Tempo após Infecção (s: semanas, a: anos)',
+                                color: '#e0e0e0'
+                            },
+                            grid: { color: 'rgba(100, 100, 150, 0.2)' },
+                            ticks: { color: '#e0e0e0' }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Contagem de CD4+ (células/mm³)',
+                                color: '#e0e0e0'
+                            },
+                            min: 0,
+                            max: 1200,
+                            grid: { color: 'rgba(100, 100, 150, 0.2)' },
+                            ticks: { color: '#e0e0e0' }
+                        },
+                        y1: {
+                            type: 'logarithmic',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Carga Viral (cópias/mL)',
+                                color: '#e0e0e0'
+                            },
+                            min: 10,
+                            max: 10000000,
+                            grid: { drawOnChartArea: false, color: 'rgba(100, 100, 150, 0.2)' },
+                            ticks: { color: '#e0e0e0' }
+                        }
+                    }
+                }
+            });
+            
+            // Navegação suave
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+            
+            // Função para criar partículas de fundo
+            function createParticles() {
+                const particlesContainer = document.getElementById('particles');
+                const particleCount = 50;
+                
+                for (let i = 0; i < particleCount; i++) {
+                    const particle = document.createElement('div');
+                    particle.classList.add('particle');
+                    
+                    // Tamanho aleatório
+                    const size = Math.random() * 5 + 2;
+                    particle.style.width = `${size}px`;
+                    particle.style.height = `${size}px`;
+                    
+                    // Posição aleatória
+                    particle.style.left = `${Math.random() * 100}vw`;
+                    particle.style.top = `${Math.random() * 100}vh`;
+                    
+                    // Cor aleatória
+                    const colors = ['#00f3ff', '#ff00ff', '#39ff14', '#bf00ff'];
+                    particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    
+                    // Atraso aleatório na animação
+                    particle.style.animationDelay = `${Math.random() * 15}s`;
+                    
+                    particlesContainer.appendChild(particle);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
